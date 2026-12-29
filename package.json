@@ -1,0 +1,25 @@
+{
+	"name": "jp.illusive-isc.reframe-ma-rebuild",
+	"version": "1.0.0",
+	"displayName": "ReFrame MA Rebuild",
+	"description": "アバターを Prefab Variant + Modular Avatar の部品で組み直す。Variant は元のプレハブの隣、部品などの生成物は Assets/<作者>/<アバター名>/CreateByReFrame/ に置く。ReFrameCore には手を入れない。",
+	"unity": "2022.3",
+	"author": {
+		"name": "illusive_isc",
+		"url": "https://illusive_isc.jp"
+	},
+	"vpmDependencies": {
+		"nadena.dev.ndmf": ">=1.15.0",
+		"nadena.dev.modular-avatar": ">=1.19.0",
+		"com.vrchat.avatars": ">=3.10.6"
+	},
+	"license": "MIT",
+	"keywords": [
+		"VRChat",
+		"Avatar",
+		"NDMF",
+		"Modular Avatar",
+		"ReFrame"
+	],
+	"repo": "https://reframe.illusive-isc.jp/vpm/index.json"
+}

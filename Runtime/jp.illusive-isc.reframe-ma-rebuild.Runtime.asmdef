@@ -1,0 +1,19 @@
+{
+    "name": "jp.illusive_isc.ReFrameMARebuild.Runtime",
+    "rootNamespace": "jp.illusive_isc.ReFrame.MARebuild",
+    "references": [
+        "nadena.dev.modular-avatar.core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "VRCSDKBase.dll",
+        "VRCSDK3A.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
