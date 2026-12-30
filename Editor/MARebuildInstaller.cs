@@ -22,6 +22,8 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
 
         const string CheckedKey = "jp.illusive-isc.reframe-ma-rebuild.checked";
         const string ImportedKey = "jp.illusive-isc.reframe-ma-rebuild.imported";
+        /// <summary>前に調べたときに登録されていたアバター (設定が後から入ったら、もう一度調べる)。</summary>
+        const string KeysKey = "jp.illusive-isc.reframe-ma-rebuild.keys";
 
         static MARebuildInstaller() => Schedule();
 
@@ -51,7 +53,10 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
                 EditorApplication.isPlayingOrWillChangePlaymode) return;
             EditorApplication.update -= Tick;
             if (Application.isBatchMode) return;
-            if (SessionState.GetBool(CheckedKey, false) && !SessionState.GetBool(ImportedKey, false)) return;
+            var keys = string.Join(",", MARebuildAvatars.All.Select(d => d.Key));
+            var added = SessionState.GetString(KeysKey, "") != keys;
+            SessionState.SetString(KeysKey, keys);
+            if (SessionState.GetBool(CheckedKey, false) && !SessionState.GetBool(ImportedKey, false) && !added) return;
             SessionState.SetBool(CheckedKey, true);
             SessionState.SetBool(ImportedKey, false);
             if (!Muted && NeedsNotice(States())) MARebuildWindow.Open();

@@ -1,0 +1,27 @@
+{
+    "name": "jp.illusive_isc.ReFrameMARebuild.Avatar.ririka",
+    "rootNamespace": "jp.illusive_isc.ReFrame.MARebuild.Avatars",
+    "references": [
+        "jp.illusive_isc.ReFrameMARebuild.Editor",
+        "jp.illusive_isc.ReFrameMARebuild.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "REFRAME_MA_REBUILD_1_1"
+    ],
+    "versionDefines": [
+        {
+            "name": "jp.illusive-isc.reframe-ma-rebuild",
+            "expression": "1.1.0",
+            "define": "REFRAME_MA_REBUILD_1_1"
+        }
+    ],
+    "noEngineReferences": false
+}

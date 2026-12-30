@@ -7,25 +7,56 @@ using UnityEngine;
 
 namespace jp.illusive_isc.ReFrame.MARebuild.Editor
 {
-    /// <summary>パッケージの Templates~/&lt;名前&gt;/ を、.meta ごと (GUID そのまま) アバターのフォルダへ写す。</summary>
+    /// <summary>アバターの設定が持つひな形を、.meta ごと (GUID そのまま) アバターのフォルダへ写す。</summary>
     internal static class MARebuildTemplates
     {
         static readonly Regex GuidRe = new Regex(@"^guid: ([0-9a-f]{32})", RegexOptions.Multiline);
 
-        static string Root
+        /// <summary>ひな形のフォルダー (無ければ null)。設定がまとめファイルを持っていれば Library へ広げて使い、無ければパッケージの Templates~ を見る。</summary>
+        static string Dir(string template)
         {
-            get
+            var def = MARebuildAvatars.All.FirstOrDefault(d => d.Template == template);
+            var archive = def == null || string.IsNullOrEmpty(def.TemplateArchiveGuid) ? null : MARebuildGuid.PathOf(def.TemplateArchiveGuid);
+            if (archive != null && File.Exists(archive)) return Extract(template, archive);
+            var info = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(MARebuildTemplates).Assembly);
+            return info == null ? null : Path.Combine(info.resolvedPath, "Templates~", template);
+        }
+
+        /// <summary>まとめファイル (パスの長さ・パス・中身の長さ・中身 の繰り返し) を Library/ReFrameMARebuild/Templates へ広げる。中身が同じなら広げ直さない。</summary>
+        static string Extract(string template, string archive)
+        {
+            var info = new FileInfo(archive);
+            var dir = Path.Combine("Library", "ReFrameMARebuild", "Templates", template + "-" + info.Length + "-" + info.LastWriteTimeUtc.Ticks);
+            var done = Path.Combine(dir, ".done");
+            if (File.Exists(done)) return dir;
+            var parent = Path.GetDirectoryName(dir);
+            if (Directory.Exists(parent))
+                foreach (var old in Directory.GetDirectories(parent, template + "-*")) Directory.Delete(old, true);
+            Directory.CreateDirectory(dir);
+            using (var r = new BinaryReader(File.OpenRead(archive)))
             {
-                var info = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(MARebuildTemplates).Assembly);
-                return info == null ? null : Path.Combine(info.resolvedPath, "Templates~");
+                if (System.Text.Encoding.ASCII.GetString(r.ReadBytes(4)) != "MART") throw new InvalidDataException("ひな形のファイルが壊れています: " + archive);
+                var count = r.ReadInt32();
+                for (var i = 0; i < count; i++)
+                {
+                    var rel = System.Text.Encoding.UTF8.GetString(r.ReadBytes(r.ReadInt32()));
+                    var data = r.ReadBytes(r.ReadInt32());
+                    if (rel.Contains("..") || rel.Contains(":") || rel.StartsWith("/")) throw new InvalidDataException("ひな形のファイルが壊れています: " + rel);
+                    var dst = Path.Combine(dir, rel);
+                    if (rel.EndsWith("/")) { Directory.CreateDirectory(dst); continue; }
+                    Directory.CreateDirectory(Path.GetDirectoryName(dst));
+                    File.WriteAllBytes(dst, data);
+                }
             }
+            File.WriteAllText(done, "");
+            return dir;
         }
 
         /// <summary>ひな形の relFolder 以下のファイルで、プロジェクトに同じ GUID があるものをひな形の中身で上書きする。</summary>
         public static int ResetFolder(string template, string relFolder)
         {
-            var root = Root;
-            var src = root == null ? null : Path.Combine(root, template, relFolder);
+            var dir = Dir(template);
+            var src = dir == null ? null : Path.Combine(dir, relFolder);
             if (src == null || !Directory.Exists(src)) return 0;
             var n = 0;
             foreach (var meta in Directory.GetFiles(src, "*.meta", SearchOption.AllDirectories))
@@ -44,8 +75,8 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
         /// <summary>ひな形の relFolder 以下のファイルの GUID。</summary>
         public static HashSet<string> Guids(string template, string relFolder)
         {
-            var root = Root;
-            var src = root == null ? null : Path.Combine(root, template, relFolder);
+            var dir = Dir(template);
+            var src = dir == null ? null : Path.Combine(dir, relFolder);
             var set = new HashSet<string>();
             if (src == null || !Directory.Exists(src)) return set;
             foreach (var meta in Directory.GetFiles(src, "*.meta", SearchOption.AllDirectories))
@@ -56,8 +87,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
         /// <summary>ひな形の中で guid を持つファイルのパス (無ければ null)。</summary>
         public static string FindFile(string template, string guid)
         {
-            var root = Root;
-            var src = root == null ? null : Path.Combine(root, template);
+            var src = Dir(template);
             if (src == null || !Directory.Exists(src)) return null;
             foreach (var meta in Directory.GetFiles(src, "*.meta", SearchOption.AllDirectories))
             {
@@ -70,10 +100,9 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
 
         public static List<string> CopyMissing(string template, string avatarFolder)
         {
-            var root = Root;
-            var src = root == null ? null : Path.Combine(root, template);
+            var src = Dir(template);
             if (src == null || !Directory.Exists(src))
-                throw new DirectoryNotFoundException("ひな形がありません: Templates~/" + template);
+                throw new DirectoryNotFoundException("ひな形がありません: " + template);
 
             var metas = Directory.GetFiles(src, "*.meta", SearchOption.AllDirectories)
                 .Select(p => p.Replace('\\', '/'))

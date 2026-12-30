@@ -64,7 +64,7 @@ jobs:
 
       # Build a list of .meta files for future use
       - name: Track Package Meta Files
-        run: find "${{ env.packagePath }}/" -name \*.meta >> metaList
+        run: find "${{ env.packagePath }}/" -name \*.meta -not -path '*/.*' >> metaList
 
       # タグ push で来たときは、タグ名と package.json の version が一致しているか確認する
       - name: Check tag matches version

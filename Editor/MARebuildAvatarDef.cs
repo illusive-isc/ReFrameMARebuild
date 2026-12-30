@@ -5,7 +5,7 @@ using UnityEditor.Animations;
 namespace jp.illusive_isc.ReFrame.MARebuild.Editor
 {
     /// <summary>1 体分の組み直しの定義 (配布物の GUID、ひな形、部品にするメニュー)。</summary>
-    internal sealed class MARebuildAvatarDef
+    public sealed class MARebuildAvatarDef
     {
         public string Key;
         public string Label;
@@ -15,6 +15,10 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
         public string PrefabGuid;
         public string FxGuid;
         public string Template;
+        /// <summary>ひな形をまとめたファイル (.bytes) の GUID。空ならパッケージの Templates~/&lt;Template&gt;/ を使う。</summary>
+        public string TemplateArchiveGuid;
+        /// <summary>「部品を選んで外す」に出す日本語の名前 (部品のパス → 名前)。</summary>
+        public Dictionary<string, string> PartLabels = new Dictionary<string, string>();
         public string TemplateVariantGuid;
         /// <summary>作る前の確認で示すアバターの利用規約のページ。</summary>
         public string TermsUrl;
@@ -130,7 +134,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
     }
 
     /// <summary>Action の違いの塊 (MARebuildActionDiff)。</summary>
-    internal sealed class ActionChunk
+    public sealed class ActionChunk
     {
         /// <summary>表示名 (差分のコントローラーの名前にも使う)。</summary>
         public string Name;
@@ -164,7 +168,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
         public ActionChunk(string name, string unit) { Name = name; Unit = unit; }
     }
 
-    internal sealed class BoolConditionFix
+    public sealed class BoolConditionFix
     {
         public string Layer, From, To, Parameter;
         public bool When;
@@ -174,7 +178,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
 namespace jp.illusive_isc.ReFrame.MARebuild.Editor
 {
     /// <summary>番号を Float の 0.01 刻みなどで送っている姿勢を、同期で丸められても値が変わらない刻み (符号なし Bits ビットの 1/(2^Bits-2)) に合わせ直す。</summary>
-    internal struct PoseRemap
+    public struct PoseRemap
     {
         public string Local;
         public string Synced;
@@ -193,7 +197,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
     }
 
     /// <summary>0〜1 の Float で 2 つのクリップ (0 = 下の端、1 = 上の端) を混ぜるブレンドツリーの、既定値から上へ動ける幅を Up 倍にする。</summary>
-    internal struct HeightRange
+    public struct HeightRange
     {
         public string Param;
         public float Up;
@@ -208,7 +212,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
     }
 
     /// <summary>メニューの番号で選ぶブレンドツリー。</summary>
-    internal sealed class MotionTree
+    public sealed class MotionTree
     {
         public readonly string Param, Layer;
         public readonly string[] States;
@@ -254,7 +258,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
     }
 
     /// <summary>規約のリンクの 1 行 (見出し + リンクの文言と URL の組、Note は行の下の小さい注記)。</summary>
-    internal struct TermsLinkRow
+    public struct TermsLinkRow
     {
         public string Label;
         public string[] Texts;
@@ -276,7 +280,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
     }
 
     /// <summary>メッシュ Mesh のシェイプキー Shape を、既定値 Default + メニュー項目ごとの Shape Changer で表す。</summary>
-    internal struct ShapeRule
+    public struct ShapeRule
     {
         public string Mesh;
         public string Shape;
@@ -293,7 +297,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
     }
 
     /// <summary>メッシュ Mesh の、シェイプキー Shape で動く部分の持ち主の部品 (全部そろっているときだけ残す)。</summary>
-    internal struct MeshPartRule
+    public struct MeshPartRule
     {
         public string Mesh;
         public string Shape;
@@ -308,7 +312,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
     }
 
     /// <summary>トグル Param のメニュー項目に置く Shape Changer (Delete か Set Value)。</summary>
-    internal struct ShapeOp
+    public struct ShapeOp
     {
         public string Param;
         public bool Delete;
@@ -322,7 +326,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
     }
 
     /// <summary>親の部品 Parent のメニューの項目 Items (項目の名前) をまとめた部品 Name。</summary>
-    internal struct ItemUnit
+    public struct ItemUnit
     {
         public string Parent;
         public string Name;
@@ -337,7 +341,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
     }
 
     /// <summary>Targets のシェイプキー Shapes を Source のものに合わせる (Blendshape Sync)。</summary>
-    internal struct SyncRule
+    public struct SyncRule
     {
         public string Source;
         public string[] Targets;

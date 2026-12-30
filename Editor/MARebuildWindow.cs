@@ -118,7 +118,9 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
             if (_list == null || _states == null) return;
             _list.Clear();
             _footer.Clear();
-            if (_states.All(x => x.state == MARebuildTargetState.Missing))
+            if (_states.Count == 0)
+                _list.Add(new HelpBox("アバターの設定が入っていません。使いたいアバター用の ReFrame MA Rebuild の unitypackage を入れてください。", HelpBoxMessageType.Warning));
+            else if (_states.All(x => x.state == MARebuildTargetState.Missing))
                 _list.Add(new HelpBox("対応するアバターがプロジェクトにありません。アバターの unitypackage を入れてください。", HelpBoxMessageType.Warning));
             foreach (var (def, state) in _states) _list.Add(Card(def, state));
             DrawFooter();

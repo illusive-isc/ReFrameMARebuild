@@ -644,15 +644,23 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
 
         const string RemoverToolGuid = "7c1e5a90d3b84f26a1f0c4e82b6d9357";
 
-        /// <summary>削除ツールのプレハブをアバター直下の一番上に置く。</summary>
-        internal static void PlaceRemoverTool(GameObject root, StringBuilder log)
+        /// <summary>削除ツールのプレハブをアバター直下の、土台の部品 (レイヤー) のすぐ上に置く。土台が直下に無ければ一番上。</summary>
+        internal static void PlaceRemoverTool(MARebuildAvatarDef def, GameObject root, StringBuilder log)
         {
-            if (root.GetComponentInChildren<MARebuildRemoverTool>(true) != null) return;
-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(RemoverToolGuid));
-            if (asset == null) { log.AppendLine("・「部品を選んで外す」のプレハブが無い"); return; }
-            var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, root.transform);
-            go.transform.SetSiblingIndex(0);
-            log.AppendLine("削除ツールを置いた: " + go.name);
+            var tool = root.GetComponentInChildren<MARebuildRemoverTool>(true);
+            var go = tool != null ? tool.gameObject : null;
+            if (go == null)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(RemoverToolGuid));
+                if (asset == null) { log.AppendLine("・「部品を選んで外す」のプレハブが無い"); return; }
+                go = (GameObject)PrefabUtility.InstantiatePrefab(asset, root.transform);
+                log.AppendLine("削除ツールを置いた: " + go.name);
+            }
+            if (go.transform.parent != root.transform) return;
+            var shared = root.transform.Find(def.SharedPartName);
+            if (shared == null) { go.transform.SetSiblingIndex(0); return; }
+            var at = shared.GetSiblingIndex();
+            go.transform.SetSiblingIndex(go.transform.GetSiblingIndex() < at ? at - 1 : at);
         }
 
         internal static void SetLayerOrder(MARebuildAvatarDef def, GameObject root, StringBuilder log)
@@ -2613,7 +2621,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
                 ApplyShapes(def, root, log);
                 ApplyMeshParts(def, root, log);
                 ApplyDefaultOff(root, defaultOff, log);
-                PlaceRemoverTool(root, log);
+                PlaceRemoverTool(def, root, log);
                 PrefabUtility.SaveAsPrefabAsset(root, variantPath);
                 log.AppendLine("variant: " + variantPath + " (部品 " + plan.Units.Count + " 個)");
             }

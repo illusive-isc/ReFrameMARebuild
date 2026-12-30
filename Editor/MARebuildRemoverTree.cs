@@ -67,7 +67,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
                 }
                 for (var n = 2; ByKey.ContainsKey(node.Key); n++)
                     if (!ByKey.ContainsKey(node.Key + "#" + n)) node.Key += "#" + n;
-                MARebuildLabels.Parts.TryGetValue(node.Key, out node.Label);
+                node.Label = MARebuildLabels.Find(node.Key);
                 ByKey[node.Key] = node;
                 (parent != null ? parent.Children : Tops).Add(node);
             }

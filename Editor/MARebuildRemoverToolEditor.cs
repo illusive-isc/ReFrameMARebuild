@@ -258,7 +258,7 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
         public override void OnInspectorGUI()
         {
             var r = (MARebuildRemover)target;
-            MARebuildUI.Text(r.entries.Count == 0 ? "外した部品はありません。" : "外した所: " + string.Join("、", r.entries.Select(e => MARebuildLabels.Parts.TryGetValue(e.key, out var l) ? l : e.key.Replace("::", "/"))));
+            MARebuildUI.Text(r.entries.Count == 0 ? "外した部品はありません。" : "外した所: " + string.Join("、", r.entries.Select(e => MARebuildLabels.Find(e.key) ?? e.key.Replace("::", "/"))));
         }
     }
 }

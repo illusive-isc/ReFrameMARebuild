@@ -1,17 +1,22 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
+using UnityEditor;
+using jp.illusive_isc.ReFrame.MARebuild.Editor;
 
-namespace jp.illusive_isc.ReFrame.MARebuild.Editor
+namespace jp.illusive_isc.ReFrame.MARebuild.Avatars
 {
-    internal static class MARebuildAvatars
+    /// <summary>りりか (IKUSIA) の組み直しの設定。ReFrame MA Rebuild のコアに登録する。</summary>
+    [InitializeOnLoad]
+    static class MARebuildRirika
     {
-        /// <summary>親のメニューの中の項目を 1 つずつ項目の部品にする (部品の名前 = 項目の名前)。</summary>
-        static ItemUnit[] Each(string parent, params string[] items) => items.Select(i => new ItemUnit(parent, i, i)).ToArray();
+        static MARebuildRirika() => MARebuildAvatars.Register(Def());
 
-        public static readonly MARebuildAvatarDef[] All =
-        {
+        static ItemUnit[] Each(string parent, params string[] items) => MARebuildAvatars.Each(parent, items);
+
+        static MARebuildAvatarDef Def() =>
             new MARebuildAvatarDef
             {
+                TemplateArchiveGuid = "2994a5923e648a5e04313bf435c9ab3e",
                 Key = "ririka",
                 Label = "りりか",
                 Accent = "#F29AB2",
@@ -251,7 +256,74 @@ namespace jp.illusive_isc.ReFrame.MARebuild.Editor
                         Shapes = new[] { "breast_big_胸大きく", "breast_small_胸小さく" },
                     },
                 },
-            },
-        };
+                PartLabels = new Dictionary<string, string>
+                {
+                ["closet"] = "服・髪・アクセサリー",
+                ["closet/Hair"] = "髪",
+                ["closet/Hair/Front short"] = "前髪を短くする切り替え",
+                ["closet/Hair/side off"] = "横の髪 (リボン・ヘアピンも)",
+                ["closet/Hair/long bob twin off"] = "ロング・ボブの後ろの房",
+                ["closet/Hair/hair long"] = "ロングの後ろ髪 (後ろのリボンも)",
+                ["closet/Hair/bob"] = "ボブの後ろ髪",
+                ["closet/Hair/bob short"] = "ボブを短くする切り替え",
+                ["closet/Hair/twintail"] = "ツインテール",
+                ["closet/cloth"] = "服 全部 (下着を含む)",
+                ["closet/cloth/outer on"] = "アウター",
+                ["closet/cloth/bag off"] = "かばん",
+                ["closet/cloth/tail off"] = "しっぽ",
+                ["closet/cloth/arm cover off"] = "アームカバー",
+                ["closet/cloth/cloth"] = "服 本体",
+                ["closet/cloth/sleeve off"] = "服の袖",
+                ["closet/cloth/knee"] = "ニーソックス",
+                ["closet/cloth/boots"] = "ブーツ",
+                ["closet/acce"] = "アクセサリー",
+                ["closet/acce/head acce"] = "頭 (イヤリング・リボン・ヘアピン)",
+                ["closet/acce/wing acce"] = "頭の羽",
+                ["closet/acce/neck acce"] = "首 (チョーカー)",
+                ["closet/acce/leg acce"] = "脚",
+                ["IKUSIA_emote"] = "モーション",
+                ["IKUSIA_emote/姿勢変更/allreset"] = "姿勢を全部リセット",
+                ["IKUSIA_emote/姿勢変更/standing"] = "立ち姿勢",
+                ["IKUSIA_emote/姿勢変更/crouching"] = "しゃがみ姿勢",
+                ["IKUSIA_emote/姿勢変更/prone"] = "伏せ姿勢",
+                ["IKUSIA_emote/姿勢変更/floating"] = "浮遊",
+                ["IKUSIA_emote/姿勢変更/VRCEmote"] = "エモート",
+                ["IKUSIA_emote/姿勢変更/VRCEmote/Mirror"] = "エモートの左右反転",
+                ["IKUSIA_emote/姿勢変更/VRCEmote/DefaultEmote"] = "標準エモート",
+                ["IKUSIA_emote/Hand Animaton"] = "手の形",
+                ["IKUSIA_emote/Hand Animaton/Mirror"] = "手の形の左右反転",
+                ["IKUSIA_emote/IKUSIA_Loco"] = "IKUSIA_Loco (姿勢と高さ調整)",
+                ["Gimmick"] = "ギミック",
+                ["Gimmick/backlight"] = "バックライト",
+                ["Gimmick/Face"] = "表情",
+                ["Gimmick/Face/FaceLock"] = "表情の固定",
+                ["Gimmick/Face/Face_variation"] = "表情の差し替え",
+                ["Gimmick/Face/Blink off"] = "まばたきを止める切り替え",
+                ["Gimmick/Breast_size"] = "胸の大きさ",
+                ["Gimmick/camera"] = "カメラ",
+                ["Gimmick/camera/TPS"] = "TPS カメラ",
+                ["Gimmick/camera/Clairvoyance"] = "透視",
+                ["Gimmick/camera/phone"] = "スマホ",
+                ["Gimmick/camera/phone/on"] = "スマホ 本体",
+                ["Gimmick/camera/phone/light"] = "スマホのライト",
+                ["Gimmick/camera/phone/in camera"] = "インカメラ",
+                ["Gimmick/camera/phone/camera hand"] = "スマホを持つ手",
+                ["Gimmick/food"] = "食べ物・飲み物",
+                ["Gimmick/food/gam"] = "ガム",
+                ["Gimmick/food/doughnut"] = "ドーナツ",
+                ["Gimmick/food/candy"] = "キャンディ",
+                ["Gimmick/loli gimmik/neon"] = "ネオン",
+                ["Gimmick/loli gimmik/mesugaki face"] = "メスガキの表情",
+                ["Gimmick/loli gimmik/mesugaki face particle"] = "メスガキの表情のセリフ",
+                ["Gimmick/Pet"] = "ペット",
+                ["Gimmick/Pet/Pet_ON"] = "ペットを出す切り替え",
+                ["Gimmick/Pet/pet_position"] = "ペットの位置",
+                ["Gimmick/Pet/pet to pet contact"] = "ペットどうしの反応",
+                ["Jump&Dash"] = "ジャンプ・ダッシュ",
+                ["Particle"] = "パーティクル",
+                ["Particle/White_breath"] = "白い息",
+                ["Particle/HartGun・Pen"] = "ハートガン・ペン",
+                },
+            };
     }
 }
